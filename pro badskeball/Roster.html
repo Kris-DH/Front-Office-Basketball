@@ -1,0 +1,2384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Front Office Basketball</title>
+
+  <style>
+    body {
+      margin: 0;
+      background: linear-gradient(to bottom, #050505, #1a1a1a);
+      color: white;
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .menu-container {
+      text-align: center;
+      width: 92%;
+      max-width: 1200px;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    h1 {
+      font-size: 42px;
+      letter-spacing: 3px;
+      margin-bottom: 25px;
+    }
+
+    .menu-button {
+      display: block;
+      width: 360px;
+      padding: 14px;
+      margin: 12px auto;
+      font-size: 20px;
+      font-weight: bold;
+      background: #222;
+      color: white;
+      border: 2px solid #777;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .menu-button:hover {
+      background: #0077ff;
+      transform: scale(1.04);
+    }
+
+    .gm-input {
+      display: block;
+      width: 340px;
+      padding: 12px;
+      margin: 10px auto;
+      font-size: 17px;
+      border-radius: 8px;
+      border: none;
+    }
+
+    .summary-box, .calendar-box, .hub-content {
+      background: #151515;
+      border: 2px solid #555;
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 20px;
+      text-align: left;
+      line-height: 1.7;
+    }
+
+    .grid, .submenu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-top: 15px;
+    }
+
+    .calendar-game {
+      padding: 14px;
+      border-radius: 10px;
+      text-align: center;
+      border: 2px solid #555;
+      min-height: 90px;
+    }
+
+    .home { background: rgba(0, 120, 255, 0.25); }
+    .away { background: rgba(255, 70, 70, 0.25); }
+
+    .hub-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .hub-sidebar {
+      background: #111;
+      border: 2px solid #555;
+      border-radius: 12px;
+      padding: 15px;
+    }
+
+    .side-button, .submenu-button {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      margin-bottom: 10px;
+      background: #222;
+      color: white;
+      border: 2px solid #555;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .side-button:hover,
+    .active-side {
+      background: #f4d000;
+      color: #111;
+    }
+
+    .submenu-button:hover {
+      background: #0077ff;
+    }
+
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .player-card {
+      background: #151515;
+      border: 2px solid #555;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .player-card:hover {
+      border-color: #f4d000;
+      transform: scale(1.02);
+    }
+
+    .player-card h3 {
+      margin-top: 0;
+      color: #8fd3ff;
+    }
+
+    .archetype-tag {
+      display: inline-block;
+      margin-left: 10px;
+      padding: 4px 8px;
+      background: #f4d000;
+      color: #111;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .ovr {
+      color: gold;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .profile-header {
+      background: #151515;
+      border: 2px solid #555;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: left;
+      display: grid;
+      grid-template-columns: 160px 1fr 120px;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .player-avatar {
+      width: 135px;
+      height: 135px;
+      border-radius: 50%;
+      border: 3px solid #777;
+      background: radial-gradient(circle, #444, #111);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 44px;
+      font-weight: bold;
+      color: #8fd3ff;
+    }
+
+    .profile-name {
+      font-size: 38px;
+      margin: 0;
+    }
+
+    .profile-tag {
+      display: inline-block;
+      background: #f4d000;
+      color: #111;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-weight: bold;
+      margin: 4px 6px 4px 0;
+    }
+
+    .profile-ovr {
+      text-align: center;
+      color: gold;
+      font-size: 42px;
+      font-weight: bold;
+    }
+
+    .profile-tabs {
+      display: flex;
+      gap: 8px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .tab-button {
+      padding: 12px 16px;
+      background: #222;
+      color: white;
+      border: 2px solid #555;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .tab-button:hover,
+    .active-tab {
+      background: #f4d000;
+      color: #111;
+    }
+
+    .profile-content {
+      background: #151515;
+      border: 2px solid #555;
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 18px;
+      text-align: left;
+    }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+
+    .profile-card {
+      background: #101010;
+      border: 1px solid #555;
+      border-radius: 10px;
+      padding: 15px;
+    }
+
+    .profile-card h3 {
+      color: #8fd3ff;
+      margin-top: 0;
+    }
+
+    .rating-row {
+      display: grid;
+      grid-template-columns: 1fr 60px;
+      gap: 10px;
+      border-bottom: 1px solid #333;
+      padding: 7px 0;
+    }
+
+    .positive { color: #4cff7a; font-weight: bold; }
+    .negative { color: #ff4c4c; font-weight: bold; }
+    .neutral { color: #ffd966; font-weight: bold; }
+    .grade { color: gold; font-weight: bold; }
+    .range { color: #8fd3ff; font-weight: bold; }
+    .total { color: #4cff7a; font-weight: bold; font-size: 18px; }
+  </style>
+</head>
+
+<body>
+
+<div class="menu-container">
+
+  <div id="mainMenu" class="screen active">
+    <h1>FRONT OFFICE BASKETBALL</h1>
+    <button class="menu-button" onclick="showGMMode()">GM MODE</button>
+    <button class="menu-button">SETTINGS</button>
+    <button class="menu-button" onclick="exitGame()">EXIT</button>
+  </div>
+
+  <div id="gmMenu" class="screen">
+    <h1>GM MODE</h1>
+    <button class="menu-button" onclick="showCreateGM()">NEW FRANCHISE</button>
+    <button class="menu-button">LOAD SAVE</button>
+    <button class="menu-button" onclick="showMainMenu()">BACK</button>
+  </div>
+
+  <div id="createGMMenu" class="screen">
+    <h1>CREATE YOUR GM</h1>
+
+    <input id="firstName" type="text" placeholder="First Name" class="gm-input">
+    <input id="lastName" type="text" placeholder="Last Name" class="gm-input">
+    <input id="age" type="number" placeholder="Age (25-50)" class="gm-input" min="25" max="50">
+
+    <select id="background" class="gm-input">
+      <option value="">Select GM Background</option>
+      <option value="Former Player">Former Player</option>
+      <option value="Scout">Scout</option>
+      <option value="Assistant GM">Assistant GM</option>
+      <option value="Head Coach">Head Coach</option>
+    </select>
+
+    <select id="philosophy" class="gm-input">
+      <option value="">Select GM Philosophy</option>
+      <option value="Win Now">Win Now</option>
+      <option value="Player Development">Player Development</option>
+      <option value="Financial Guru">Financial Guru</option>
+    </select>
+
+    <button class="menu-button" onclick="createGM()">CONTINUE</button>
+    <button class="menu-button" onclick="showGMMenu()">BACK</button>
+  </div>
+
+  <div id="gmSummaryMenu" class="screen">
+    <h1>GM PROFILE</h1>
+    <div id="gmSummary" class="summary-box"></div>
+    <button class="menu-button" onclick="showMarketSelection()">CONTINUE TO TEAM SELECTION</button>
+    <button class="menu-button" onclick="showCreateGM()">EDIT GM</button>
+  </div>
+
+  <div id="marketSelectionMenu" class="screen">
+    <h1>SELECT TEAM MARKET</h1>
+    <button class="menu-button" onclick="showTeamSelection('Small Market')">SMALL MARKET TEAM</button>
+    <button class="menu-button" onclick="showTeamSelection('Medium Market')">MEDIUM MARKET TEAM</button>
+    <button class="menu-button" onclick="showTeamSelection('Big Market')">BIG MARKET TEAM</button>
+    <button class="menu-button" onclick="showGMSummary()">BACK</button>
+  </div>
+
+  <div id="teamSelectionMenu" class="screen">
+    <h1 id="teamSelectionTitle">SELECT TEAM</h1>
+    <div id="teamButtons"></div>
+    <button class="menu-button" onclick="showMarketSelection()">BACK</button>
+  </div>
+
+  <div id="teamSummaryMenu" class="screen">
+    <h1>FRANCHISE SELECTED</h1>
+    <div id="teamSummary" class="summary-box"></div>
+    <button class="menu-button" onclick="startFranchise()">START FRANCHISE</button>
+    <button class="menu-button" onclick="showMarketSelection()">CHANGE TEAM</button>
+  </div>
+
+  <div id="franchiseHubMenu" class="screen">
+    <h1>FRANCHISE HUB</h1>
+
+    <div class="calendar-box">
+      <div style="display:flex; justify-content:space-between;">
+        <h2 style="color:#8fd3ff;">TEAM CALENDAR</h2>
+        <h3 style="color:gold;">Random 15 Game Schedule</h3>
+      </div>
+      <div id="calendarGrid" class="calendar-grid"></div>
+    </div>
+
+    <div class="hub-layout">
+      <div class="hub-sidebar">
+        <button class="side-button active-side" onclick="showHubSection('teamManagement', this)">TEAM MANAGEMENT</button>
+        <button class="side-button" onclick="showHubSection('scouting', this)">SCOUTING</button>
+        <button class="side-button" onclick="showHubSection('league', this)">LEAGUE</button>
+        <button class="side-button" onclick="showHubSection('frontOffice', this)">FRONT OFFICE</button>
+        <button class="side-button" onclick="showHubSection('franchise', this)">FRANCHISE</button>
+      </div>
+
+      <div class="hub-content">
+        <h2 id="hubSectionTitle">TEAM MANAGEMENT</h2>
+        <div id="hubSectionContent" class="submenu-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="rosterMenu" class="screen">
+    <h1 id="rosterTitle">TEAM ROSTER</h1>
+    <div style="display:flex; gap:10px; justify-content:center; margin-bottom:15px;">
+  <button class="menu-button" style="width:220px;" onclick="showPreviousTeamRoster()">PREVIOUS TEAM</button>
+
+  <button class="menu-button" style="width:220px;" onclick="showNextTeamRoster()">NEXT TEAM</button>
+</div>
+    <div id="rosterList" class="roster-grid"></div>
+    <button class="menu-button" onclick="showFranchiseHub()">BACK TO HUB</button>
+  </div>
+
+  <div id="playerProfileMenu" class="screen">
+    <div id="playerProfileHeader"></div>
+
+    <div class="profile-tabs">
+      <button class="tab-button active-tab" onclick="showPlayerTab('overview', this)">OVERVIEW</button>
+      <button class="tab-button" onclick="showPlayerTab('attributes', this)">ATTRIBUTES</button>
+      <button class="tab-button" onclick="showPlayerTab('tendencies', this)">TENDENCIES</button>
+      <button class="tab-button" onclick="showPlayerTab('personality', this)">PERSONALITY</button>
+      <button class="tab-button" onclick="showPlayerTab('development', this)">DEVELOPMENT</button>
+      <button class="tab-button" onclick="showPlayerTab('health', this)">HEALTH</button>
+      <button class="tab-button" onclick="showPlayerTab('relationships', this)">RELATIONSHIPS</button>
+      <button class="tab-button" onclick="showPlayerTab('value', this)">VALUE</button>
+    </div>
+
+    <div id="playerProfileContent" class="profile-content"></div>
+
+    <button class="menu-button" onclick="showRoster()">BACK TO ROSTER</button>
+  </div>
+
+</div>
+
+<script>
+let currentGM = {};
+let selectedMarket = "";
+let selectedTeam = {};
+let selectedPlayer = null;
+let leagueRosters = {};
+let currentRosterTeamIndex = 0;
+
+const MAX_TOTAL_SKILLS = 550;
+const potentialMax = { A: 99, B: 89, C: 79, D: 69, F: 59 };
+
+const skillMatrix = {
+  "Former Player": {
+    "Win Now": { scouting: 15, negotiation: 30, playerRelations: 35, playerDevelopment: 15, analytics: 5, financialIQ: 10, mediaHandling: 30, ownerTrust: 10 },
+    "Player Development": { scouting: 20, negotiation: 10, playerRelations: 30, playerDevelopment: 40, analytics: 5, financialIQ: 5, mediaHandling: 20, ownerTrust: 20 },
+    "Financial Guru": { scouting: 10, negotiation: 35, playerRelations: 15, playerDevelopment: 10, analytics: 10, financialIQ: 40, mediaHandling: 15, ownerTrust: 15 }
+  },
+  "Scout": {
+    "Win Now": { scouting: 35, negotiation: 20, playerRelations: 10, playerDevelopment: 5, analytics: 30, financialIQ: 20, mediaHandling: 10, ownerTrust: 20 },
+    "Player Development": { scouting: 40, negotiation: 5, playerRelations: 20, playerDevelopment: 30, analytics: 30, financialIQ: 5, mediaHandling: 5, ownerTrust: 15 },
+    "Financial Guru": { scouting: 30, negotiation: 20, playerRelations: 5, playerDevelopment: 10, analytics: 20, financialIQ: 40, mediaHandling: 10, ownerTrust: 15 }
+  },
+  "Assistant GM": {
+    "Win Now": { scouting: 20, negotiation: 25, playerRelations: 20, playerDevelopment: 15, analytics: 20, financialIQ: 20, mediaHandling: 10, ownerTrust: 20 },
+    "Player Development": { scouting: 20, negotiation: 10, playerRelations: 20, playerDevelopment: 35, analytics: 25, financialIQ: 15, mediaHandling: 10, ownerTrust: 15 },
+    "Financial Guru": { scouting: 15, negotiation: 30, playerRelations: 15, playerDevelopment: 10, analytics: 20, financialIQ: 35, mediaHandling: 10, ownerTrust: 15 }
+  },
+  "Head Coach": {
+    "Win Now": { scouting: 15, negotiation: 15, playerRelations: 35, playerDevelopment: 25, analytics: 10, financialIQ: 5, mediaHandling: 20, ownerTrust: 25 },
+    "Player Development": { scouting: 20, negotiation: 5, playerRelations: 30, playerDevelopment: 40, analytics: 10, financialIQ: 5, mediaHandling: 15, ownerTrust: 25 },
+    "Financial Guru": { scouting: 10, negotiation: 25, playerRelations: 20, playerDevelopment: 20, analytics: 15, financialIQ: 35, mediaHandling: 10, ownerTrust: 15 }
+  }
+};
+
+const gradeMatrix = {
+  "Former Player": {
+    "Win Now": { scouting: "C", negotiation: "A", playerRelations: "A", playerDevelopment: "C", analytics: "F", financialIQ: "D", mediaHandling: "A", ownerTrust: "B" },
+    "Player Development": { scouting: "B", negotiation: "C", playerRelations: "A", playerDevelopment: "A", analytics: "D", financialIQ: "F", mediaHandling: "B", ownerTrust: "C" },
+    "Financial Guru": { scouting: "D", negotiation: "A", playerRelations: "C", playerDevelopment: "F", analytics: "B", financialIQ: "A", mediaHandling: "C", ownerTrust: "B" }
+  },
+  "Scout": {
+    "Win Now": { scouting: "A", negotiation: "B", playerRelations: "C", playerDevelopment: "D", analytics: "A", financialIQ: "B", mediaHandling: "F", ownerTrust: "C" },
+    "Player Development": { scouting: "A", negotiation: "D", playerRelations: "B", playerDevelopment: "A", analytics: "A", financialIQ: "C", mediaHandling: "F", ownerTrust: "C" },
+    "Financial Guru": { scouting: "A", negotiation: "B", playerRelations: "F", playerDevelopment: "C", analytics: "B", financialIQ: "A", mediaHandling: "D", ownerTrust: "C" }
+  },
+  "Assistant GM": {
+    "Win Now": { scouting: "B", negotiation: "A", playerRelations: "C", playerDevelopment: "D", analytics: "C", financialIQ: "B", mediaHandling: "F", ownerTrust: "A" },
+    "Player Development": { scouting: "B", negotiation: "D", playerRelations: "B", playerDevelopment: "A", analytics: "A", financialIQ: "C", mediaHandling: "F", ownerTrust: "C" },
+    "Financial Guru": { scouting: "C", negotiation: "A", playerRelations: "C", playerDevelopment: "F", analytics: "A", financialIQ: "A", mediaHandling: "D", ownerTrust: "B" }
+  },
+  "Head Coach": {
+    "Win Now": { scouting: "C", negotiation: "C", playerRelations: "A", playerDevelopment: "B", analytics: "D", financialIQ: "F", mediaHandling: "B", ownerTrust: "A" },
+    "Player Development": { scouting: "B", negotiation: "D", playerRelations: "A", playerDevelopment: "A", analytics: "C", financialIQ: "F", mediaHandling: "C", ownerTrust: "B" },
+    "Financial Guru": { scouting: "D", negotiation: "B", playerRelations: "B", playerDevelopment: "C", analytics: "C", financialIQ: "A", mediaHandling: "F", ownerTrust: "A" }
+  }
+};
+
+const teamsByMarket = {
+  "Small Market": [
+    { name: "Memphis Grizzlies", market: "Small Market", identity: ["playerDevelopment", "youngCore", "culture"], budget: "Low", pressure: "Low", fanExpectations: "Build patiently", teamTimeline: "Young Core", rosterStrength: "Developing", salaryCap: "Flexible" },
+    { name: "Oklahoma City Thunder", market: "Small Market", identity: ["playerDevelopment", "analytics", "youngCore"], budget: "Medium", pressure: "Medium", fanExpectations: "Sustain success", teamTimeline: "Contender", rosterStrength: "Elite Young Core", salaryCap: "Healthy" }
+  ],
+  "Medium Market": [
+    { name: "Atlanta Hawks", market: "Medium Market", identity: ["playerDevelopment", "financial", "balanced"], budget: "Medium", pressure: "Medium", fanExpectations: "Make playoffs", teamTimeline: "Playoff Push", rosterStrength: "Balanced", salaryCap: "Average" },
+    { name: "Denver Nuggets", market: "Medium Market", identity: ["winNow", "culture", "contender"], budget: "Medium", pressure: "High", fanExpectations: "Contend now", teamTimeline: "Win Now", rosterStrength: "Championship Core", salaryCap: "Expensive" }
+  ],
+  "Big Market": [
+    { name: "Los Angeles Lakers", market: "Big Market", identity: ["winNow", "superstar", "mediaPressure"], budget: "High", pressure: "Extreme", fanExpectations: "Championship or failure", teamTimeline: "Win Now", rosterStrength: "Star Driven", salaryCap: "Limited" },
+    { name: "New York Knicks", market: "Big Market", identity: ["winNow", "culture", "mediaPressure"], budget: "High", pressure: "Extreme", fanExpectations: "Superstar expectations", teamTimeline: "Contender", rosterStrength: "Strong Core", salaryCap: "Tight" }
+  ]
+};
+
+const firstNames = ["Jalen", "Marcus", "Tyrese", "Darius", "Cam", "Andre", "Malik", "Devin", "Jaylen", "Isaiah", "Kobe", "Trey", "Miles", "Jordan", "Nasir", "Terrence", "Amari", "Keon", "Bryce", "Donovan"];
+const lastNames = ["Carter", "Williams", "Johnson", "Hayes", "Brooks", "Daniels", "Mitchell", "Walker", "Reed", "Thomas", "Bennett", "Cole", "Bishop", "Wright", "Murray", "Porter", "Ellis", "Holland", "Foster", "Graves"];
+const archetypes = ["Two-Way Wing", "Shot Creator", "Floor General", "3&D Specialist", "Rim Protector", "Athletic Slasher", "Stretch Big", "Defensive Guard", "Point Forward", "Energy Big"];
+const personalityTraits = ["Loyal", "Fame Hungry", "Workaholic", "Emotional", "Coach Killer", "Team First", "Streaky Confidence", "Social Media Addict", "Injury Paranoid", "Gym Rat"];
+const positions = ["PG", "SG", "SF", "PF", "C", "G", "F", "C"];
+const possibleOpponents = ["Lakers", "Warriors", "Knicks", "Celtics", "Heat", "Bulls", "Hawks", "Nuggets", "Spurs", "Raptors", "Suns", "Mavericks", "Pelicans", "Kings", "Rockets", "Clippers", "Bucks", "Cavaliers", "Magic", "76ers"];
+
+const hubSections = {
+  teamManagement: { title: "TEAM MANAGEMENT", items: ["Roster", "Coaching", "Depth Chart", "Rotations", "Trades", "Contracts", "Staff", "Finances", "Injuries", "Relationships"] },
+  scouting: { title: "SCOUTING", items: ["Prospect Scouting", "Draft Board", "Mock Drafts", "Big Boards", "Team Intel", "Player Comparison", "Team Comparison", "Team Rivals"] },
+  league: { title: "LEAGUE", items: ["Season Stats", "Standings", "Power Rankings", "League News", "Awards"] },
+  frontOffice: { title: "FRONT OFFICE", items: ["Inbox", "Owner Goals", "Media", "GM Profile", "Job Security", "Organization Trust"] },
+  franchise: { title: "FRANCHISE", items: ["Save Game", "Settings", "Exit To Main Menu"] }
+};
+
+function randomFrom(array) {
+  return array[Math.floor(Math.random() * array.length)];
+}
+
+function randomNumber(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function ratingAroundOverall(overall, minOffset, maxOffset) {
+  let rating = overall + randomNumber(minOffset, maxOffset);
+
+  if (rating > 99) rating = 99;
+  if (rating < 25) rating = 25;
+
+  return rating;
+}
+
+function calculateOverallFromAttributes(attributes, position) {
+  let keyStats = [];
+
+  if (position === "PG" || position === "G") {
+    keyStats = [
+      attributes.ballHandle,
+      attributes.passAccuracy,
+      attributes.passingVision,
+      attributes.speedWithBall,
+      attributes.threePoint,
+      attributes.perimeterDefense,
+      attributes.speed,
+      attributes.creationGravity,
+      attributes.pickRollIQ
+    ];
+  } else if (position === "SG") {
+    keyStats = [
+      attributes.threePoint,
+      attributes.midRange,
+      attributes.drivingLayup,
+      attributes.ballHandle,
+      attributes.perimeterDefense,
+      attributes.speed,
+      attributes.creationGravity,
+      attributes.shotIQ
+    ];
+  } else if (position === "SF" || position === "F") {
+    keyStats = [
+      attributes.threePoint,
+      attributes.drivingLayup,
+      attributes.perimeterDefense,
+      attributes.defensiveVersatility,
+      attributes.ballHandle,
+      attributes.strength,
+      attributes.speed,
+      attributes.creationGravity
+    ];
+  } else if (position === "PF") {
+    keyStats = [
+      attributes.interiorDefense,
+      attributes.defensiveRebound,
+      attributes.strength,
+      attributes.postControl,
+      attributes.drivingDunk,
+      attributes.midRange,
+      attributes.perimeterDefense,
+      attributes.defensiveVersatility
+    ];
+  } else if (position === "C") {
+    keyStats = [
+      attributes.interiorDefense,
+      attributes.defensiveRebound,
+      attributes.offensiveRebound,
+      attributes.strength,
+      attributes.block,
+      attributes.closeShot,
+      attributes.postControl,
+      attributes.screenNavigation
+    ];
+  }
+
+  let total = keyStats.reduce((sum, val) => sum + val, 0);
+  let overall = Math.round(total / keyStats.length);
+
+  if (overall > 99) overall = 99;
+  if (overall < 25) overall = 25;
+
+  return overall;
+}
+
+function determineArchetype(attributes, position) {
+
+  // POINT GUARDS
+  if (position === "PG" || position === "G") {
+
+    if (
+      attributes.passAccuracy >= 90 &&
+      attributes.passingVision >= 90 &&
+      attributes.ballHandle >= 88
+    ) {
+      return "Floor General";
+    }
+
+    if (
+      attributes.threePoint >= 88 &&
+      attributes.creationGravity >= 85
+    ) {
+      return "Shot Creator";
+    }
+
+    if (
+      attributes.perimeterDefense >= 88 &&
+      attributes.steal >= 85
+    ) {
+      return "Defensive Guard";
+    }
+
+    if (
+      attributes.speed >= 90 &&
+      attributes.drivingLayup >= 88
+    ) {
+      return "Slasher";
+    }
+
+    return "Balanced Guard";
+  }
+
+
+  // SHOOTING GUARDS
+  else if (position === "SG") {
+
+    if (
+      attributes.threePoint >= 90 &&
+      attributes.midRange >= 85
+    ) {
+      return "Sharpshooter";
+    }
+
+    if (
+      attributes.drivingDunk >= 88 &&
+      attributes.explosiveness >= 88
+    ) {
+      return "Athletic Scorer";
+    }
+
+    if (
+      attributes.perimeterDefense >= 88 &&
+      attributes.screenNavigation >= 85
+    ) {
+      return "3&D Wing";
+    }
+
+    return "Scoring Guard";
+  }
+
+
+  // SMALL FORWARDS
+  else if (position === "SF" || position === "F") {
+
+    if (
+      attributes.defensiveVersatility >= 90 &&
+      attributes.perimeterDefense >= 85
+    ) {
+      return "Two-Way Wing";
+    }
+
+    if (
+      attributes.threePoint >= 88 &&
+      attributes.shotIQ >= 85
+    ) {
+      return "Stretch Wing";
+    }
+
+    if (
+      attributes.drivingDunk >= 88 &&
+      attributes.speed >= 85
+    ) {
+      return "Slashing Wing";
+    }
+
+    return "Balanced Forward";
+  }
+
+
+  // POWER FORWARDS
+  else if (position === "PF") {
+
+    if (
+      attributes.threePoint >= 85 &&
+      attributes.midRange >= 82
+    ) {
+      return "Stretch Big";
+    }
+
+    if (
+      attributes.strength >= 88 &&
+      attributes.postControl >= 85
+    ) {
+      return "Post Scorer";
+    }
+
+    if (
+      attributes.interiorDefense >= 88 &&
+      attributes.block >= 85
+    ) {
+      return "Defensive Big";
+    }
+
+    return "Inside Big";
+  }
+
+
+  // CENTERS
+  else if (position === "C") {
+
+    if (
+      attributes.passingVision >= 85 &&
+      attributes.passingIQ >= 88
+    ) {
+      return "Point Center";
+    }
+
+    if (
+      attributes.block >= 90 &&
+      attributes.interiorDefense >= 90
+    ) {
+      return "Rim Protector";
+    }
+
+    if (
+      attributes.offensiveRebound >= 90 &&
+      attributes.strength >= 88
+    ) {
+      return "Paint Beast";
+    }
+
+    if (
+      attributes.threePoint >= 82
+    ) {
+      return "Stretch Five";
+    }
+
+    return "Traditional Center";
+  }
+
+  return "Balanced";
+}
+
+function adjustAttributesByPosition(attributes, position, hiddenCeiling, playerTier) {
+
+if (position === "PG" || position === "G") {
+
+  // GENERATIONAL GUARDS
+  if (hiddenCeiling === "Generational" || hiddenCeiling === "GOAT") {
+
+    attributes.standingDunk = Math.min(attributes.standingDunk, 85);
+    attributes.offensiveRebound = Math.min(attributes.offensiveRebound, 80);
+    attributes.defensiveRebound = Math.min(attributes.defensiveRebound, 85);
+    attributes.strength = Math.min(attributes.strength, 90);
+    attributes.interiorDefense = Math.min(attributes.interiorDefense, 80);
+    attributes.block = Math.min(attributes.block, 99);
+
+  }
+
+  // ALL-STARS
+  else if (playerTier === "All-Star") {
+
+    attributes.standingDunk = Math.min(attributes.standingDunk, 70);
+    attributes.offensiveRebound = Math.min(attributes.offensiveRebound, 70);
+    attributes.defensiveRebound = Math.min(attributes.defensiveRebound, 75);
+    attributes.strength = Math.min(attributes.strength, 90);
+    attributes.interiorDefense = Math.min(attributes.interiorDefense, 70);
+    attributes.block = Math.min(attributes.block, 85);
+
+  }
+
+  // NORMAL GUARDS
+  else {
+
+    attributes.standingDunk = Math.min(attributes.standingDunk, 45);
+    attributes.offensiveRebound = Math.min(attributes.offensiveRebound, 45);
+    attributes.defensiveRebound = Math.min(attributes.defensiveRebound, 55);
+    attributes.strength = Math.min(attributes.strength, 72);
+    attributes.interiorDefense = Math.min(attributes.interiorDefense, 55);
+    attributes.block = Math.min(attributes.block, 60);
+
+  }
+}
+// Shooting Guards
+if (position === "SG") {
+
+  // Generational SGs can break normal guard rules
+  if (hiddenCeiling === "Generational" || hiddenCeiling === "GOAT") {
+
+    attributes.passAccuracy = Math.min(attributes.passAccuracy, 99);
+    attributes.passingVision = Math.min(attributes.passingVision, 99);
+    attributes.passingIQ = Math.min(attributes.passingIQ, 99);
+
+    attributes.standingDunk = Math.min(attributes.standingDunk, 80);
+    attributes.offensiveRebound = Math.min(attributes.offensiveRebound, 90);
+    attributes.defensiveRebound = Math.min(attributes.defensiveRebound, 95);
+    attributes.strength = Math.min(attributes.strength, 92);
+    attributes.interiorDefense = Math.min(attributes.interiorDefense, 85);
+    attributes.block = Math.min(attributes.block, 90);
+
+  }
+
+  // All-Star SGs can be strong two-way scorers but usually not elite PG-level creators
+  else if (playerTier === "All-Star") {
+
+    attributes.passAccuracy = Math.min(attributes.passAccuracy, 88);
+    attributes.passingVision = Math.min(attributes.passingVision, 85);
+    attributes.passingIQ = Math.min(attributes.passingIQ, 88);
+
+    attributes.standingDunk = Math.min(attributes.standingDunk, 75);
+    attributes.offensiveRebound = Math.min(attributes.offensiveRebound, 65);
+    attributes.defensiveRebound = Math.min(attributes.defensiveRebound, 75);
+    attributes.strength = Math.min(attributes.strength, 90);
+    attributes.interiorDefense = Math.min(attributes.interiorDefense, 75);
+    attributes.block = Math.min(attributes.block, 75);
+
+  }
+
+  // Normal SGs
+  else {
+
+    attributes.passAccuracy = Math.min(attributes.passAccuracy, 82);
+    attributes.passingVision = Math.min(attributes.passingVision, 78);
+    attributes.passingIQ = Math.min(attributes.passingIQ, 82);
+
+    attributes.standingDunk = Math.min(attributes.standingDunk, 60);
+    attributes.offensiveRebound = Math.min(attributes.offensiveRebound, 55);
+    attributes.defensiveRebound = Math.min(attributes.defensiveRebound, 65);
+    attributes.strength = Math.min(attributes.strength, 80);
+    attributes.interiorDefense = Math.min(attributes.interiorDefense, 65);
+    attributes.block = Math.min(attributes.block, 70);
+
+  }
+}
+// Small Forwards / Wings
+if (position === "SF" || position === "F") {
+
+  // Generational wings can truly do everything
+  if (hiddenCeiling === "Generational" || hiddenCeiling === "GOAT") {
+
+    attributes.passAccuracy = Math.min(attributes.passAccuracy, 99);
+    attributes.passingVision = Math.min(attributes.passingVision, 99);
+    attributes.passingIQ = Math.min(attributes.passingIQ, 99);
+
+    attributes.ballHandle = Math.min(attributes.ballHandle, 90);
+    attributes.speedWithBall = Math.min(attributes.speedWithBall, 90);
+
+  }
+
+  // All-Star wings
+  else if (playerTier === "All-Star") {
+
+    attributes.passAccuracy = Math.min(attributes.passAccuracy, 90);
+    attributes.passingVision = Math.min(attributes.passingVision, 88);
+    attributes.passingIQ = Math.min(attributes.passingIQ, 90);
+
+    attributes.ballHandle = Math.min(attributes.ballHandle, 88);
+    attributes.speedWithBall = Math.min(attributes.speedWithBall, 83);
+
+  }
+
+  // Normal wings
+  else {
+
+    attributes.passAccuracy = Math.min(attributes.passAccuracy, 82);
+    attributes.passingVision = Math.min(attributes.passingVision, 80);
+    attributes.passingIQ = Math.min(attributes.passingIQ, 82);
+
+    attributes.ballHandle = Math.min(attributes.ballHandle, 80);
+    attributes.speedWithBall = Math.min(attributes.speedWithBall, 75);
+
+  }
+}
+// Power Forwards
+if (position === "PF") {
+
+  // Generational PFs
+  if (hiddenCeiling === "Generational" || hiddenCeiling === "GOAT") {
+
+    attributes.passAccuracy = Math.min(attributes.passAccuracy, 95);
+    attributes.passingVision = Math.min(attributes.passingVision, 95);
+    attributes.passingIQ = Math.min(attributes.passingIQ, 99);
+
+    attributes.ballHandle = Math.min(attributes.ballHandle, 85);
+    attributes.speedWithBall = Math.min(attributes.speedWithBall, 80);
+
+  }
+
+  // All-Star PFs
+  else if (playerTier === "All-Star") {
+
+    attributes.passAccuracy = Math.min(attributes.passAccuracy, 86);
+    attributes.passingVision = Math.min(attributes.passingVision, 84);
+    attributes.passingIQ = Math.min(attributes.passingIQ, 86);
+
+    attributes.ballHandle = Math.min(attributes.ballHandle, 80);
+    attributes.speedWithBall = Math.min(attributes.speedWithBall, 75);
+
+  }
+
+  // Normal PFs
+  else {
+
+    attributes.passAccuracy = Math.min(attributes.passAccuracy, 78);
+    attributes.passingVision = Math.min(attributes.passingVision, 76);
+    attributes.passingIQ = Math.min(attributes.passingIQ, 78);
+
+    attributes.ballHandle = Math.min(attributes.ballHandle, 75);
+    attributes.speedWithBall = Math.min(attributes.speedWithBall, 70);
+
+  }
+}
+// Centers
+if (position === "C") {
+
+  // Generational centers (Jokic/Wemby type)
+  if (hiddenCeiling === "Generational" || hiddenCeiling === "GOAT") {
+
+    attributes.threePoint = Math.min(attributes.threePoint, 95);
+
+    attributes.passAccuracy = Math.min(attributes.passAccuracy, 99);
+    attributes.passingVision = Math.min(attributes.passingVision, 99);
+    attributes.passingIQ = Math.min(attributes.passingIQ, 99);
+
+    attributes.ballHandle = Math.min(attributes.ballHandle, 85);
+    attributes.speedWithBall = Math.min(attributes.speedWithBall, 80);
+
+    attributes.lateralQuickness = Math.min(attributes.lateralQuickness, 80);
+    attributes.agility = Math.min(attributes.agility, 80);
+    attributes.coordination = Math.min(attributes.coordination, 90);
+    attributes.speed = Math.min(attributes.speed, 82);
+    attributes.acceleration = Math.min(attributes.acceleration, 75);
+    attributes.explosiveness = Math.min(attributes.explosiveness, 80);
+
+    attributes.perimeterDefense = Math.min(attributes.perimeterDefense, 80);
+    attributes.steal = Math.min(attributes.steal, 80);
+  }
+
+  // All-Star skilled centers
+  else if (playerTier === "All-Star") {
+
+    attributes.threePoint = Math.min(attributes.threePoint, 91);
+
+    attributes.passAccuracy = Math.min(attributes.passAccuracy, 82);
+    attributes.passingVision = Math.min(attributes.passingVision, 84);
+    attributes.passingIQ = Math.min(attributes.passingIQ, 86);
+
+    attributes.ballHandle = Math.min(attributes.ballHandle, 75);
+    attributes.speedWithBall = Math.min(attributes.speedWithBall, 72);
+
+    attributes.lateralQuickness = Math.min(attributes.lateralQuickness, 75);
+    attributes.agility = Math.min(attributes.agility, 75);
+    attributes.coordination = Math.min(attributes.coordination, 85);
+    attributes.speed = Math.min(attributes.speed, 80);
+    attributes.acceleration = Math.min(attributes.acceleration, 75);
+    attributes.explosiveness = Math.min(attributes.explosiveness, 80);
+    
+    attributes.perimeterDefense = Math.min(attributes.perimeterDefense, 73);
+    attributes.steal = Math.min(attributes.steal, 75);
+    attributes.block = Math.min(attributes.block, 95);
+  }
+
+  // Normal centers
+  else {
+
+    attributes.threePoint = Math.min(attributes.threePoint, 86);
+
+    attributes.passAccuracy = Math.min(attributes.passAccuracy, 78);
+    attributes.passingVision = Math.min(attributes.passingVision, 76);
+    attributes.passingIQ = Math.min(attributes.passingIQ, 70);
+
+    attributes.ballHandle = Math.min(attributes.ballHandle, 60);
+    attributes.speedWithBall = Math.min(attributes.speedWithBall, 58);
+
+    attributes.lateralQuickness = Math.min(attributes.lateralQuickness, 70);
+    attributes.agility = Math.min(attributes.agility, 70);
+    attributes.coordination = Math.min(attributes.coordination, 80);
+    attributes.speed = Math.min(attributes.speed, 79);
+    attributes.acceleration = Math.min(attributes.acceleration, 65);
+    attributes.explosiveness = Math.min(attributes.explosiveness, 70);
+    
+    attributes.perimeterDefense = Math.min(attributes.perimeterDefense, 64);
+    attributes.steal = Math.min(attributes.steal, 75);
+    attributes.block = Math.min(attributes.block, 92);
+  }
+}
+
+return attributes;
+}
+
+function generateBodyProfile(position, hiddenCeiling) {
+  let height;
+  let weight;
+
+  if (position === "PG") {
+    height = randomNumber(72, 78);
+    weight = randomNumber(170, 215);
+  } else if (position === "SG") {
+    height = randomNumber(75, 80);
+    weight = randomNumber(185, 225);
+  } else if (position === "SF") {
+    height = randomNumber(78, 82);
+    weight = randomNumber(200, 245);
+  } else if (position === "PF") {
+    height = randomNumber(80, 84);
+    weight = randomNumber(220, 265);
+  } else if (position === "C") {
+    let unicornRoll = Math.random();
+
+    if (hiddenCeiling === "Generational" && unicornRoll < 0.12) {
+      height = randomNumber(84, 91); // 7'0 - 7'7
+      weight = randomNumber(220, 270);
+    } else {
+      height = randomNumber(82, 88); // 6'10 - 7'4
+      weight = randomNumber(235, 295);
+    }
+  } else if (position === "G") {
+    height = randomNumber(73, 80);
+    weight = randomNumber(175, 225);
+  } else if (position === "F") {
+    height = randomNumber(78, 84);
+    weight = randomNumber(205, 260);
+  } else {
+    height = randomNumber(72, 84);
+    weight = randomNumber(175, 260);
+  }
+
+  let wingspan = height + randomNumber(2, 8);
+
+  return {
+    height,
+    weight,
+    wingspan
+  };
+}
+
+function generatePlayerTier() {
+  let roll = Math.random();
+
+  // Ultra rare once-in-a-generation players
+  if (roll < 0.002) return "Generational";
+
+  // Rare elite stars
+  if (roll < 0.07) return "All-Star";
+
+  // Legit NBA starters
+  if (roll < 0.32) return "Starter";
+
+  // Rotation players
+  if (roll < 0.82) return "Role Player";
+
+  // End of bench / fringe roster
+  return "Bench Player";
+}
+
+function determinePlayerTier(overall, potential, age) {
+
+  // Generational
+  if (
+    overall >= 88 &&
+    potential >= 95 &&
+    age <= 24
+  ) {
+    return "Generational";
+  }
+
+  // All-Star
+  if (
+    overall >= 82 &&
+    potential >= 88
+  ) {
+    return "All-Star";
+  }
+
+  // Starter
+  if (
+    overall >= 78 &&
+    potential >= 82
+  ) {
+    return "Starter";
+  }
+
+  // Role Player
+  if (
+    overall >= 70
+  ) {
+    return "Role Player";
+  }
+
+  // Bench Player
+  return "Bench Player";
+}
+
+function generateHiddenCeiling(playerTier) {
+  let roll = Math.random();
+
+  // GENERATIONAL
+  if (playerTier === "Generational") {
+
+    if (roll < 0.001) return "GOAT";
+
+    return "Generational";
+  }
+
+  // ALL-STAR
+  if (playerTier === "All-Star") {
+
+    if (roll < 0.002) return "GOAT";
+    if (roll < 0.05) return "Generational";
+
+    return "All-Star";
+  }
+
+  // STARTER
+  if (playerTier === "Starter") {
+
+    if (roll < 0.003) return "GOAT";
+    if (roll < 0.04) return "Generational";
+    if (roll < 0.18) return "All-Star";
+
+    return "Starter";
+  }
+
+  // ROLE PLAYER
+  if (playerTier === "Role Player") {
+
+    if (roll < 0.0005) return "GOAT";
+    if (roll < 0.01) return "Generational";
+    if (roll < 0.12) return "All-Star";
+    if (roll < 0.40) return "Starter";
+
+    return "Role Player";
+  }
+
+  // BENCH PLAYER
+  if (playerTier === "Bench Player") {
+
+    if (roll < 0.0001) return "GOAT";
+    if (roll < 0.003) return "Generational";
+    if (roll < 0.05) return "All-Star";
+    if (roll < 0.20) return "Starter";
+
+    return "Bench Player";
+  }
+}
+
+function generateRandomName() {
+  return randomFrom(firstNames) + " " + randomFrom(lastNames);
+}
+
+function generateTraits() {
+  let traits = [];
+  while (traits.length < 2) {
+    let trait = randomFrom(personalityTraits);
+    if (!traits.includes(trait)) traits.push(trait);
+  }
+  return traits;
+}
+
+function applyTraitEffects(player) {
+  let traits = player.personality.traits;
+
+  if (traits.includes("Gym Rat") || traits.includes("Workaholic")) {
+    player.personality.workEthic = Math.min(player.personality.workEthic + 10, 99);
+    player.development.practiceEffort = Math.min(player.development.practiceEffort + 8, 99);
+  }
+
+  if (traits.includes("Team First")) {
+    player.relationships.roleSatisfaction = Math.min(player.relationships.roleSatisfaction + 8, 99);
+    player.value.chemistryImpact = Math.min(player.value.chemistryImpact + 10, 99);
+  }
+
+  if (traits.includes("Loyal")) {
+    player.personality.loyalty = Math.min(player.personality.loyalty + 12, 99);
+    player.relationships.contractHappiness = Math.min(player.relationships.contractHappiness + 8, 99);
+  }
+
+  if (traits.includes("Emotional")) {
+    player.personality.emotionalControl = Math.max(player.personality.emotionalControl - 10, 25);
+    player.relationships.roleSatisfaction = Math.max(player.relationships.roleSatisfaction - 5, 25);
+  }
+
+  if (traits.includes("Coach Killer")) {
+    player.relationships.trustCoach = Math.max(player.relationships.trustCoach - 15, 25);
+    player.development.systemFit = Math.max(player.development.systemFit - 8, 25);
+  }
+
+  if (traits.includes("Fame Hungry")) {
+    player.personality.loyalty = Math.max(player.personality.loyalty - 8, 25);
+    player.value.marketability = Math.min(player.value.marketability + 12, 99);
+  }
+
+  if (traits.includes("Streaky Confidence")) {
+    player.personality.confidence = Math.min(player.personality.confidence + 5, 99);
+    player.personality.emotionalControl = Math.max(player.personality.emotionalControl - 5, 25);
+  }
+
+  if (traits.includes("Social Media Addict")) {
+    player.personality.emotionalControl = Math.max(player.personality.emotionalControl - 6, 25);
+    player.value.marketability = Math.min(player.value.marketability + 8, 99);
+  }
+
+  if (traits.includes("Injury Paranoid")) {
+    player.value.injuryRisk = Math.max(player.value.injuryRisk - 3, 1);
+    player.personality.confidence = Math.max(player.personality.confidence - 5, 25);
+  }
+
+  return player;
+}
+
+function generateOverallByAge(age) {
+  let roll = Math.random();
+  let overall;
+
+  // ROOKIES / VERY YOUNG
+  if (age <= 20) {
+
+    if (roll < 0.01) {
+      overall = randomNumber(85, 91); // generational rookie
+    } else if (roll < 0.08) {
+      overall = randomNumber(80, 84); // starter-ready rookie
+    } else if (roll < 0.75) {
+      overall = randomNumber(70, 79); // normal rookie
+    } else {
+      overall = randomNumber(60, 69); // raw prospect
+    }
+
+  }
+
+  // YOUNG DEVELOPING PLAYERS
+  else if (age <= 24) {
+
+    if (roll < 0.03) {
+      overall = randomNumber(88, 94); // emerging star
+    } else if (roll < 0.22) {
+      overall = randomNumber(80, 87); // good starter
+    } else if (roll < 0.78) {
+      overall = randomNumber(70, 79); // rotation player
+    } else {
+      overall = randomNumber(60, 69); // bench player
+    }
+
+  }
+
+  // PRIME YEARS
+  else if (age <= 29) {
+
+    if (roll < 0.05) {
+      overall = randomNumber(90, 97); // superstar
+    } else if (roll < 0.30) {
+      overall = randomNumber(80, 89); // starter
+    } else if (roll < 0.82) {
+      overall = randomNumber(70, 79); // role player
+    } else {
+      overall = randomNumber(60, 69); // bench/fringe
+    }
+
+  }
+
+  // VETERANS
+  else if (age <= 33) {
+
+    if (roll < 0.02) {
+      overall = randomNumber(88, 94); // aging star
+    } else if (roll < 0.22) {
+      overall = randomNumber(80, 87); // veteran starter
+    } else if (roll < 0.75) {
+      overall = randomNumber(70, 79); // role player
+    } else {
+      overall = randomNumber(60, 69); // declining player
+    }
+
+  }
+
+  // OLD PLAYERS
+  else {
+
+    if (roll < 0.01) {
+      overall = randomNumber(82, 88); // rare old legend
+    } else if (roll < 0.15) {
+      overall = randomNumber(75, 82); // respected veteran
+    } else if (roll < 0.65) {
+      overall = randomNumber(68, 77); // rotation veteran
+    } else {
+      overall = randomNumber(55, 69); // near retirement
+    }
+
+  }
+
+  if (overall > 99) overall = 99;
+  if (overall < 25) overall = 25;
+
+  return overall;
+}
+
+  function generatePlayer(team, position) {
+  let age = randomNumber(18, 34);
+  let overall = generateOverallByAge(age);
+
+  let potential = overall;
+
+  if (age >= 34) {
+    potential = overall;
+  } else if (age >= 
+  30) {
+    potential = randomNumber(overall, overall + 3);
+  } else if (age <= 21) {
+    potential = randomNumber(overall + 4, overall + 14);
+  } else if (age <= 24) {
+    potential = randomNumber(overall + 2, overall + 10);
+  } else {
+    potential = randomNumber(overall, overall + 6);
+  }
+
+  if (potential > 99) potential = 99;
+  if (potential < overall) potential = overall;
+
+  let playerTier = determinePlayerTier(overall, potential, age);
+  let hiddenCeiling = generateHiddenCeiling(playerTier);
+  let bodyProfile = generateBodyProfile(position, hiddenCeiling);
+
+  let careerArc = {
+    durability: randomNumber(45, 99),
+    bodyWear: 0,
+    peakAge: randomNumber(26, 32),
+    retirementAge: randomNumber(32, 39),
+    declineRate: randomNumber(1, 8)
+  };
+   
+    let attributes = { 
+      closeShot: ratingAroundOverall(overall, -10, 12),
+      midRange: ratingAroundOverall(overall, -15, 12),
+      threePoint: ratingAroundOverall(overall, -20, 15),
+      freeThrow: ratingAroundOverall(overall, -20, 15),
+      shotIQ: ratingAroundOverall(overall, -10, 15),
+      shotDiscipline: ratingAroundOverall(overall, -15, 12),
+      pickRollIQ: ratingAroundOverall(overall, -15, 18),
+      creationGravity: ratingAroundOverall(overall, -20, 18),
+
+      drivingLayup: ratingAroundOverall(overall, -15, 15),
+      standingDunk: ratingAroundOverall(overall, -25, 15),
+      drivingDunk: ratingAroundOverall(overall, -25, 18),
+      drawFoul: ratingAroundOverall(overall, -20, 15),
+      postControl: ratingAroundOverall(overall, -25, 12),
+      touch: ratingAroundOverall(overall, -15, 18),
+      contactFinishing: ratingAroundOverall(overall, -20, 18),
+      rimPressure: ratingAroundOverall(overall, -20, 18),
+
+      passAccuracy: ratingAroundOverall(overall, -15, 15),
+      passingVision: ratingAroundOverall(overall, -15, 18),
+      passingIQ: ratingAroundOverall(overall, -10, 18),
+      ballHandle: ratingAroundOverall(overall, -20, 15),
+      speedWithBall: ratingAroundOverall(overall, -20, 15),
+      transitionDecisionMaking: ratingAroundOverall(overall, -15, 15),
+      clockManagement: ratingAroundOverall(overall, -15, 15),
+
+      speed: ratingAroundOverall(overall, -15, 18),
+      acceleration: ratingAroundOverall(overall, -15, 18),
+      vertical: ratingAroundOverall(overall, -20, 18),
+      strength: ratingAroundOverall(overall, -20, 18),
+      stamina: ratingAroundOverall(overall, -10, 18),
+      lateralQuickness: ratingAroundOverall(overall, -15, 18),
+      bodyControl: ratingAroundOverall(overall, -15, 18),
+      agility: ratingAroundOverall(overall, -15, 18),
+      coordination: ratingAroundOverall(overall, -15, 18),
+      explosiveness: ratingAroundOverall(overall, -20, 18),
+
+      interiorDefense: ratingAroundOverall(overall, -20, 15),
+      perimeterDefense: ratingAroundOverall(overall, -20, 15),
+      helpDefense: ratingAroundOverall(overall, -15, 18),
+      weakSideRotation: ratingAroundOverall(overall, -15, 18),
+      steal: ratingAroundOverall(overall, -20, 15),
+      block: ratingAroundOverall(overall, -25, 18),
+      screenNavigation: ratingAroundOverall(overall, -20, 18),
+      defensiveVersatility: ratingAroundOverall(overall, -20, 18),
+      discipline: ratingAroundOverall(overall, -15, 18),
+      adaptability: ratingAroundOverall(overall, -15, 18),
+      
+      offensiveRebound: ratingAroundOverall(overall, -25, 15),
+      defensiveRebound: ratingAroundOverall(overall, -20, 15),
+
+      offBallMovementIQ: ratingAroundOverall(overall, -15, 18),
+      offensiveAwareness: ratingAroundOverall(overall, -15, 18),
+      defensiveAwareness: ratingAroundOverall(overall, -15, 18),
+      teamDefenseIQ: ratingAroundOverall(overall, -15, 18),
+      chemistryIQ: ratingAroundOverall(overall, -15, 18),
+    };
+  
+  attributes = adjustAttributesByPosition(attributes, position, hiddenCeiling, playerTier);
+
+  overall = calculateOverallFromAttributes(attributes, position);
+
+  playerTier = determinePlayerTier(overall, potential, age);
+
+  let player = {
+    name: generateRandomName (), 
+    team, 
+    position,
+    jerseyNumber: randomNumber (0, 99), 
+    age, 
+    height: bodyProfile.height, 
+    weight: bodyProfile.weight, 
+    wingspan: bodyProfile.wingspan, 
+    yearsPro: Math.max (0, age - 19),
+    college: randomFrom (["Kentucky", "Duke", "Kansas", "UCLA", "Arizona", "Gonzaga", "North Carolina", "Michigan", "Overtime Elite", "International"]),
+    overall, 
+    playerTier, 
+    hiddenCeiling, 
+    hiddenCeilingConfidence: 0, 
+    archetype: determineArchetype(attributes, position),
+    fatigue: "Fresh",
+    morale: randomFrom (["Happy", "Neutral", "Concerned", "Frustrated"]),
+    contractYears: randomNumber (1, 5), 
+    contractValue: randomNumber (4, 160), 
+    careerArc,
+    attributes,
+
+ tendencies: {
+   shotFrequency: randomNumber (25, 99), 
+   driveTendency: randomNumber (25,99),
+   threePointTendency: randomNumber (20,99),
+   passTendency: randomNumber (20,99),
+   isolationTendency: randomNumber (10,99),
+   postUpTendency: randomNumber (25, 99),
+   transitionPush: randomNumber (20, 99),
+   defensiveAggression: randomNumber (20, 99),
+   clutchUsage: randomNumber (10, 99)
+ },
+
+ personality: {
+  traits: generateTraits(),
+  label: randomFrom(["Neutral", "Leader", "Quiet", "Emotional", "Competitive", "Self-Motivated"]),
+  confidence: randomNumber (45, 95), 
+  workEthic: randomNumber(45, 98), 
+  loyalty: randomNumber (30, 95), 
+  emotionalControl: randomNumber (35, 95), 
+  playForWinner: randomFrom(["Low", "Medium", "Important", "Very Important"]),
+  financialSecurity: randomFrom(["Low", "Medium", "Important", "Very Important"]) , 
+  contractThought: randomFrom([
+  "Focused on basketball right now.",
+  "Wants a bigger role before talking extension.",
+  "Open to staying long term.",
+  "Wants to test the market." ,
+  "Ready to sign if the money is right."])
+ },
+
+ development: {
+  developmentSpeed: randomNumber(1, 10),
+  coachability: randomNumber(40, 98),
+  minutesNeeded: randomNumber(12, 32),
+  roleConsistency: randomNumber(40, 95),
+  systemFit: randomNumber(40, 95),
+  practiceEffort: randomNumber(40, 98),
+  confidenceTrend: randomFrom(["Rising", "Stable", "Falling"]),
+  ceiling: hiddenCeiling,
+  floor: playerTier,
+  riskLevel: randomFrom(["Low", "Medium", "High", "Extreme"])
+},
+
+value: {
+  currentValue: randomNumber (45, 95), 
+  futureProjection: randomNumber (50, 98), 
+  contractValue: randomNumber (35, 95), 
+  marketability: randomNumber (25, 95), 
+  chemistryImpact: randomNumber (30, 95), 
+  leadershipInfluence: randomNumber (20, 95), 
+  injuryRisk: randomNumber (3, 28), 
+  tradeValue: randomNumber (35, 98),
+ },
+
+relationships: {
+  trustGM: randomNumber(45, 85) , 
+  trustCoach: randomNumber(45, 85) , 
+  roleSatisfaction: randomNumber (40, 90), 
+  teamDirectionBelief: randomNumber (40, 90), 
+  cityHappiness: randomNumber(40, 90), 
+  contractHappiness: randomNumber(35, 90),
+  friends: [], 
+  mentor: "None"
+ },
+  };
+
+player = applyTraitEffects(player);
+return player;
+
+}
+
+function generateRoster(teamName) {
+  return positions.map(position => generatePlayer(teamName, position));
+}
+
+function generateLeagueRosters() {
+  leagueRosters = {};
+  Object.values(teamsByMarket).flat().forEach(team => {
+    leagueRosters[team.name] = generateRoster(team.name);
+  });
+}
+
+function formatHeight(inches) {
+  let feet = Math.floor(inches / 12);
+  let remaining = inches % 12;
+  return feet + "'" + remaining + '"';
+}
+
+function getRelationsStatus(player) {
+  if (player.relationships.roleSatisfaction >= 75) return "Happy";
+  if (player.relationships.roleSatisfaction <= 50) return "Frustrated";
+  return "Neutral";
+}
+
+function hideAllScreens() {
+  document.querySelectorAll(".screen").forEach(screen => screen.classList.remove("active"));
+}
+
+function showMainMenu() {
+  hideAllScreens();
+  document.getElementById("mainMenu").classList.add("active");
+}
+
+function showGMMode() {
+  hideAllScreens();
+  document.getElementById("gmMenu").classList.add("active");
+}
+
+function showGMMenu() {
+  hideAllScreens();
+  document.getElementById("gmMenu").classList.add("active");
+}
+
+function showCreateGM() {
+  hideAllScreens();
+  document.getElementById("createGMMenu").classList.add("active");
+}
+
+function showGMSummary() {
+  hideAllScreens();
+  document.getElementById("gmSummaryMenu").classList.add("active");
+}
+
+function showMarketSelection() {
+  hideAllScreens();
+  document.getElementById("marketSelectionMenu").classList.add("active");
+}
+
+function showTeamSelection(market) {
+  selectedMarket = market;
+  hideAllScreens();
+  document.getElementById("teamSelectionMenu").classList.add("active");
+  document.getElementById("teamSelectionTitle").innerText = market.toUpperCase();
+
+  let html = "";
+  teamsByMarket[market].forEach(team => {
+    html += `<button class="menu-button" onclick="selectTeam('${team.name}')">${team.name}</button>`;
+  });
+
+  document.getElementById("teamButtons").innerHTML = html;
+}
+
+function calculateCoachFit(team) {
+  let score = 0;
+  if (currentGM.philosophy === "Player Development" && team.identity.includes("playerDevelopment")) score += 2;
+  if (currentGM.philosophy === "Win Now" && team.identity.includes("winNow")) score += 2;
+  if (currentGM.philosophy === "Financial Guru" && team.identity.includes("financial")) score += 2;
+  if (currentGM.background === "Scout" && team.identity.includes("analytics")) score += 1;
+  if (currentGM.background === "Former Player" && team.identity.includes("superstar")) score += 1;
+  if (currentGM.background === "Head Coach" && team.identity.includes("culture")) score += 1;
+  if (currentGM.background === "Assistant GM" && team.identity.includes("financial")) score += 1;
+  if (score >= 3) return "Excellent Fit";
+  if (score >= 2) return "Good Fit";
+  if (score >= 1) return "Neutral Fit";
+  return "Risky Fit";
+}
+
+function getCoachFitBonus(team) {
+  let fit = calculateCoachFit(team);
+  if (fit === "Excellent Fit") return 10;
+  if (fit === "Good Fit") return 5;
+  if (fit === "Neutral Fit") return 0;
+  return -10;
+}
+
+function getFitClass(fit) {
+  if (fit === "Excellent Fit" || fit === "Good Fit") return "positive";
+  if (fit === "Risky Fit") return "negative";
+  return "neutral";
+}
+
+function selectTeam(teamName) {
+  selectedTeam = teamsByMarket[selectedMarket].find(team => team.name === teamName);
+
+  let coachFit = calculateCoachFit(selectedTeam);
+  let fitBonus = getCoachFitBonus(selectedTeam);
+  let adjustedOwnerTrust = currentGM.skills.ownerTrust + fitBonus;
+
+  if (adjustedOwnerTrust > 99) adjustedOwnerTrust = 99;
+  if (adjustedOwnerTrust < 0) adjustedOwnerTrust = 0;
+
+  selectedTeam.coachFit = coachFit;
+  selectedTeam.fitBonus = fitBonus;
+  selectedTeam.adjustedOwnerTrust = adjustedOwnerTrust;
+
+  document.getElementById("teamSummary").innerHTML = `
+    <h2>${selectedTeam.name}</h2>
+    <p><b>Market Size:</b> ${selectedTeam.market}</p>
+    <p><b>Coach Fit:</b> <span class="${getFitClass(coachFit)}">${coachFit}</span></p>
+    <p><b>Team Budget:</b> ${selectedTeam.budget}</p>
+    <p><b>Owner/Fan Pressure:</b> ${selectedTeam.pressure}</p>
+    <p><b>Fan Expectations:</b> ${selectedTeam.fanExpectations}</p>
+    <p><b>Team Timeline:</b> ${selectedTeam.teamTimeline}</p>
+    <p><b>Roster Strength:</b> ${selectedTeam.rosterStrength}</p>
+    <p><b>Salary Cap Situation:</b> ${selectedTeam.salaryCap}</p>
+    <hr>
+    <h3>Owner Trust Impact</h3>
+    <p><b>Base Owner Trust:</b> ${currentGM.skills.ownerTrust}</p>
+    <p><b>Coach Fit Adjustment:</b> <span class="${fitBonus >= 0 ? 'positive' : 'negative'}">${fitBonus > 0 ? '+' : ''}${fitBonus}</span></p>
+    <p><b>Starting Owner Trust:</b> <span class="${getFitClass(coachFit)}">${adjustedOwnerTrust}</span></p>
+  `;
+
+  hideAllScreens();
+  document.getElementById("teamSummaryMenu").classList.add("active");
+}
+
+function generateRandomSchedule() {
+  let html = "";
+  for (let i = 1; i <= 15; i++) {
+    let opponent = randomFrom(possibleOpponents);
+    let isHome = Math.random() > 0.5;
+    let locationText = isHome ? "vs" : "@";
+    let gameClass = isHome ? "home" : "away";
+    html += `
+      <div class="calendar-game ${gameClass}">
+        <span>Game ${i}</span>
+        <h3>${locationText} ${opponent}</h3>
+        <p>${isHome ? "Home Game" : "Road Game"}</p>
+      </div>
+    `;
+  }
+  document.getElementById("calendarGrid").innerHTML = html;
+}
+
+function showHubSection(sectionKey, buttonElement) {
+  let section = hubSections[sectionKey];
+  document.getElementById("hubSectionTitle").innerText = section.title;
+
+  let html = "";
+
+  section.items.forEach(item => {
+    if (item === "Exit To Main Menu") {
+      html += `<button class="submenu-button" onclick="showMainMenu()">${item}</button>`;
+    } else if (item === "Roster") {
+      html += `<button class="submenu-button" onclick="showRoster()">Roster</button>`;
+    } else if (item === "Coaching") {
+      html += `<button class="submenu-button" onclick="showCoaching()">Coaching</button>`;
+    } else if (item === "Depth Chart") {
+      html += `<button class="submenu-button" onclick="showDepthChart()">Depth Chart</button>`;
+    } else if (item === "Rotations") {
+      html += `<button class="submenu-button" onclick="showRotations()">Rotations</button>`;
+    } else {
+      html += `<button class="submenu-button">${item}</button>`;
+    }
+  });
+
+  document.getElementById("hubSectionContent").innerHTML = html;
+  document.querySelectorAll(".side-button").forEach(btn => btn.classList.remove("active-side"));
+  buttonElement.classList.add("active-side");
+}    
+
+function showFranchiseHub() {
+  hideAllScreens();
+  document.getElementById("franchiseHubMenu").classList.add("active");
+  generateRandomSchedule();
+  showHubSection("teamManagement", document.querySelector(".side-button"));
+}
+
+function getAllTeams() {
+  return Object.values(teamsByMarket).flat();
+}
+
+function showNextTeamRoster() {
+
+  let allTeams = getAllTeams();
+
+  currentRosterTeamIndex++;
+
+  if (currentRosterTeamIndex >= allTeams.length) {
+    currentRosterTeamIndex = 0;
+  }
+
+  selectedTeam = allTeams[currentRosterTeamIndex];
+
+  showRoster();
+}
+
+function showPreviousTeamRoster() {
+
+  let allTeams = getAllTeams();
+
+  currentRosterTeamIndex--;
+
+  if (currentRosterTeamIndex < 0) {
+    currentRosterTeamIndex = allTeams.length - 1;
+  }
+
+  selectedTeam = allTeams[currentRosterTeamIndex];
+
+  showRoster();
+}
+
+function showRoster() {
+  hideAllScreens();
+  let roster = leagueRosters[selectedTeam.name];
+
+  document.getElementById("rosterTitle").innerText = selectedTeam.name.toUpperCase() + " ROSTER";
+
+  let html = "";
+  roster.forEach((player, index) => {
+    html += `
+      <div class="player-card" onclick="showPlayerProfile(${index})">
+        <h3>
+          ${player.position} ${player.name}
+          <span class="archetype-tag">${player.archetype}</span>
+        </h3>
+
+        <div class="ovr">${player.overall} OVR</div>
+
+        <p><b>Age:</b> ${player.age}</p>
+        <p><b>Years Pro:</b> ${player.yearsPro === 0 ? "R" : player.yearsPro}</p>
+        <p><b>HT/WT:</b> ${formatHeight(player.height)} / ${player.weight} lbs</p>
+        <p><b>Contract:</b> ${player.contractYears} YRS / $${player.contractValue}M</p>
+        <p><b>Relations:</b> ${getRelationsStatus(player)}</p>
+        <p><b>Injury Risk:</b> ${player.value.injuryRisk}%</p>
+      </div>
+    `;
+  });
+
+  document.getElementById("rosterList").innerHTML = html;
+  document.getElementById("rosterMenu").classList.add("active");
+}
+
+function showPlayerProfile(playerIndex) {
+  selectedPlayer = leagueRosters[selectedTeam.name][playerIndex];
+  hideAllScreens();
+
+  document.getElementById("playerProfileHeader").innerHTML = `
+    <div class="profile-header">
+      <div class="player-avatar">${selectedPlayer.position}</div>
+
+      <div>
+        <h1 class="profile-name">#${selectedPlayer.jerseyNumber} ${selectedPlayer.name}</h1>
+        <span class="profile-tag">${selectedPlayer.position}</span>
+        <span class="profile-tag">${selectedPlayer.archetype}</span>
+        <span class="profile-tag">Relations: ${getRelationsStatus(selectedPlayer)}</span>
+
+        <p>
+          <b>HT:</b> ${formatHeight(selectedPlayer.height)} |
+          <b>WT:</b> ${selectedPlayer.weight} lbs |
+          <b>WS:</b> ${formatHeight(selectedPlayer.wingspan)} |
+          <b>AGE:</b> ${selectedPlayer.age}
+        </p>
+
+        <p>
+          <b>From:</b> ${selectedPlayer.college} |
+          <b>Years Pro:</b> ${selectedPlayer.yearsPro === 0 ? "R" : selectedPlayer.yearsPro} |
+          <b>Contract:</b> ${selectedPlayer.contractYears} YRS / $${selectedPlayer.contractValue}M
+        </p>
+      </div>
+
+      <div class="profile-ovr">
+        OVR<br>${selectedPlayer.overall}
+      </div>
+    </div>
+  `;
+
+  document.querySelectorAll(".tab-button").forEach(btn => btn.classList.remove("active-tab"));
+  document.querySelector(".tab-button").classList.add("active-tab");
+
+  showPlayerTab("overview", document.querySelector(".tab-button"));
+  document.getElementById("playerProfileMenu").classList.add("active");
+}
+
+function ratingRow(label, value) {
+  return `<div class="rating-row"><span>${label}</span><b>${value}</b></div>`;
+}
+
+function showPlayerTab(tab, buttonElement) {
+  if (buttonElement) {
+    document.querySelectorAll(".tab-button").forEach(btn => btn.classList.remove("active-tab"));
+    buttonElement.classList.add("active-tab");
+  }
+
+  let p = selectedPlayer;
+  let html = "";
+
+  if (tab === "overview") {
+    html = `
+      <div class="profile-grid">
+        <div class="profile-card">
+          <h3>Basic Info</h3>
+          ${ratingRow("Team", p.team)}
+          ${ratingRow("Position", p.position)}
+          ${ratingRow("Age", p.age)}
+          ${ratingRow("Years Pro",p.yearsPro === 0 ? "R" : p.yearsPro)}
+          ${ratingRow("Height", formatHeight(p.height))}
+          ${ratingRow("Weight", p.weight + " lbs")}
+          ${ratingRow("Overall", p.overall)}
+          ${ratingRow("Player Tier", p.playerTier)}
+          ${ratingRow("Hidden Ceiling", p.hiddenCeilingConfidence >= 100 ? p.hiddenCeiling : "Unknown")}
+          ${ratingRow("Hidden Ceiling Confidence", p.hiddenCeilingConfidence + "%")}
+          ${ratingRow("Archetype", p.archetype)}
+        </div>
+
+        <div class="profile-card">
+          <h3>Status</h3>
+          ${ratingRow("Fatigue", p.fatigue)}
+          ${ratingRow("Morale", p.morale)}
+          ${ratingRow("Relations", getRelationsStatus(p))}
+          ${ratingRow("Contract", p.contractYears + " YRS / $" + p.contractValue + "M")}
+          ${ratingRow("Role Satisfaction", p.relationships.roleSatisfaction)}
+          ${ratingRow("City Happiness", p.relationships.cityHappiness)}
+          ${ratingRow("Contract Happiness", p.relationships.contractHappiness)}
+        </div>
+      </div>
+    `;
+  }
+
+if (tab === "attributes") {
+  html = `
+    <div class="profile-grid">
+
+      <div class="profile-card">
+        <h3>Shooting</h3>
+        ${ratingRow("Close Shot", p.attributes.closeShot)}
+        ${ratingRow("Mid-Range Shot", p.attributes.midRange)}
+        ${ratingRow("Three-Point Shot", p.attributes.threePoint)}
+        ${ratingRow("Free Throw", p.attributes.freeThrow)}
+        ${ratingRow("Shot IQ", p.attributes.shotIQ)}
+        ${ratingRow("Shot Discipline", p.attributes.shotDiscipline)}
+      </div>
+
+      <div class="profile-card">
+        <h3>Inside Scoring</h3>
+        ${ratingRow("Driving Layup", p.attributes.drivingLayup)}
+        ${ratingRow("Standing Dunk", p.attributes.standingDunk)}
+        ${ratingRow("Driving Dunk", p.attributes.drivingDunk)}
+        ${ratingRow("Draw Foul", p.attributes.drawFoul)}
+        ${ratingRow("Post Control", p.attributes.postControl)}
+        ${ratingRow("Touch", p.attributes.touch)}
+        ${ratingRow("Contact Finishing", p.attributes.contactFinishing)}
+        ${ratingRow("Rim Pressure", p.attributes.rimPressure)}
+      </div>
+
+      <div class="profile-card">
+        <h3>Playmaking</h3>
+        ${ratingRow("Pass Accuracy", p.attributes.passAccuracy)}
+        ${ratingRow("Passing Vision", p.attributes.passingVision)}
+        ${ratingRow("Passing IQ", p.attributes.passingIQ)}
+        ${ratingRow("Ball Handle", p.attributes.ballHandle)}
+        ${ratingRow("Speed With Ball", p.attributes.speedWithBall)}
+        ${ratingRow("Transition Decision-Making", p.attributes.transitionDecisionMaking)}
+        ${ratingRow("Clock Management", p.attributes.clockManagement)}
+      </div>
+
+      <div class="profile-card">
+        <h3>Athleticism</h3>
+        ${ratingRow("Speed", p.attributes.speed)}
+        ${ratingRow("Acceleration", p.attributes.acceleration)}
+        ${ratingRow("Vertical", p.attributes.vertical)}
+        ${ratingRow("Strength", p.attributes.strength)}
+        ${ratingRow("Stamina", p.attributes.stamina)}
+        ${ratingRow("Lateral Quickness", p.attributes.lateralQuickness)}
+        ${ratingRow("Body Control", p.attributes.bodyControl)}
+        ${ratingRow("Agility", p.attributes.agility)}
+        ${ratingRow("Coordination", p.attributes.coordination)}
+        ${ratingRow("Explosiveness", p.attributes.explosiveness)}
+      </div>
+
+      <div class="profile-card">
+        <h3>Defense</h3>
+        ${ratingRow("Interior Defense", p.attributes.interiorDefense)}
+        ${ratingRow("Perimeter Defense", p.attributes.perimeterDefense)}
+        ${ratingRow("Help Defense IQ", p.attributes.helpDefense)}
+        ${ratingRow("Weak-Side Rotation", p.attributes.weakSideRotation)}
+        ${ratingRow("Steal", p.attributes.steal)}
+        ${ratingRow("Block", p.attributes.block)}
+        ${ratingRow("Screen Navigation", p.attributes.screenNavigation)}
+        ${ratingRow("Defensive Versatility", p.attributes.defensiveVersatility)}
+      </div>
+
+      <div class="profile-card">
+        <h3>Rebounding</h3>
+        ${ratingRow("Offensive Rebound", p.attributes.offensiveRebound)}
+        ${ratingRow("Defensive Rebound", p.attributes.defensiveRebound)}
+      </div>
+
+      <div class="profile-card">
+        <h3>Basketball IQ</h3>
+        ${ratingRow("Off-Ball Movement IQ", p.attributes.offBallMovementIQ)}
+        ${ratingRow("Offensive Awareness", p.attributes.offensiveAwareness)}
+        ${ratingRow("Defensive Awareness", p.attributes.defensiveAwareness)}
+        ${ratingRow("Team Defense IQ", p.attributes.teamDefenseIQ)}
+        ${ratingRow("P&R IQ", p.attributes.pickRollIQ)}
+        ${ratingRow("Creation Gravity", p.attributes.creationGravity)}
+        ${ratingRow("Discipline", p.attributes.discipline)}
+        ${ratingRow("Adaptability", p.attributes.adaptability)}
+        ${ratingRow("Chemistry IQ", p.attributes.chemistryIQ)}
+      </div>
+    </div>
+    `;
+  }
+
+if (tab === "tendencies") {
+  html = `
+    <div class="profile-grid">
+      <div class="profile-card">
+        <h3>Offensive Tendencies</h3>
+        ${ratingRow("Shot Frequency", p.tendencies.shotFrequency)}
+        ${ratingRow("Drive Tendency", p.tendencies.driveTendency)}
+        ${ratingRow("Three-Point Tendency", p.tendencies.threePointTendency)}
+        ${ratingRow("Pass Tendency", p.tendencies.passTendency)}
+        ${ratingRow("Isolation Tendency", p.tendencies.isolationTendency)}
+        ${ratingRow("Post-Up Tendency", p.tendencies.postUpTendency)}
+      </div>
+
+      <div class="profile-card">
+        <h3>Game Style</h3>
+        ${ratingRow("Transition Push", p.tendencies.transitionPush)}
+        ${ratingRow("Defensive Aggression", p.tendencies.defensiveAggression)}
+        ${ratingRow("Clutch Usage", p.tendencies.clutchUsage)}
+      </div>
+    </div>
+  `;
+}
+
+  if (tab === "personality") {
+    html = `
+      <div class="profile-grid">
+        <div class="profile-card">
+          <h3>Personality Engine</h3>
+          ${ratingRow("Traits", p.personality.traits.join(", "))}
+          ${ratingRow("Personality Label", p.personality.label)}
+          ${ratingRow("Confidence", p.personality.confidence)}
+          ${ratingRow("Work Ethic", p.personality.workEthic)}
+          ${ratingRow("Loyalty", p.personality.loyalty)}
+          ${ratingRow("Emotional Control", p.personality.emotionalControl)}
+        </div>
+
+        <div class="profile-card">
+          <h3>Ambition</h3>
+          ${ratingRow("Play For Winner", p.personality.playForWinner)}
+          ${ratingRow("Financial Security", p.personality.financialSecurity)}
+          <p><b>Contract Thought:</b></p>
+          <p>${p.personality.contractThought}</p>
+        </div>
+      </div>
+    `;
+  }
+
+if (tab === "development") {
+  html = `
+    <div class="profile-grid">
+      <div class="profile-card">
+        <h3>Development Profile</h3>
+        ${ratingRow("Development Speed", p.development.developmentSpeed)}
+        ${ratingRow("Work Ethic", p.personality.workEthic)}
+        ${ratingRow("Practice Effort", p.development.practiceEffort)}
+        ${ratingRow("Coachability", p.development.coachability)}
+        ${ratingRow("Role Consistency", p.development.roleConsistency)}
+        ${ratingRow("System Fit", p.development.systemFit)}
+      </div>
+
+      <div class="profile-card">
+        <h3>Projection</h3>
+        ${ratingRow("Ceiling", p.development.ceiling)}
+        ${ratingRow("Floor", p.development.floor)}
+        ${ratingRow("Risk Level", p.development.riskLevel)}
+        ${ratingRow("Confidence Trend", p.development.confidenceTrend)}
+        ${ratingRow("Minutes Needed", p.development.minutesNeeded)}
+      </div>
+    </div>
+  `;
+}
+
+if (tab === "health") {
+  html = `
+    <div class="profile-grid">
+
+      <div class="profile-card">
+        <h3>Health & Durability</h3>
+
+        ${ratingRow("Injury Risk", p.value.injuryRisk + "%")}
+        ${ratingRow("Durability", p.careerArc.durability)}
+        ${ratingRow("Body Wear", p.careerArc.bodyWear)}
+        ${ratingRow("Fatigue", p.fatigue)}
+      </div>
+
+      <div class="profile-card">
+        <h3>Career Longevity</h3>
+
+        ${ratingRow("Peak Age", p.careerArc.peakAge)}
+        ${ratingRow("Projected Retirement Age", p.careerArc.retirementAge)}
+        ${ratingRow("Decline Rate", p.careerArc.declineRate)}
+      </div>
+
+    </div>
+  `;
+}
+
+if (tab === "relationships") {
+  html = `
+    <div class="profile-grid">
+      <div class="profile-card">
+        <h3>Player Relationships</h3>
+        ${ratingRow("Relations Status", getRelationsStatus(p))}
+        ${ratingRow("Trust In GM", p.relationships.trustGM)}
+        ${ratingRow("Trust In Coach", p.relationships.trustCoach)}
+        ${ratingRow("Role Satisfaction", p.relationships.roleSatisfaction)}
+        ${ratingRow("Team Direction Belief", p.relationships.teamDirectionBelief)}
+        ${ratingRow("City Happiness", p.relationships.cityHappiness)}
+        ${ratingRow("Contract Happiness", p.relationships.contractHappiness)}
+      </div>
+
+      <div class="profile-card">
+        <h3>Locker Room Impact</h3>
+        ${ratingRow("Chemistry Impact", p.value.chemistryImpact)}
+        ${ratingRow("Leadership Influence", p.value.leadershipInfluence)}
+        ${ratingRow("Mentor Value", p.personality.workEthic >= 80 && p.age >= 28 ? "High" : p.age >= 28 ? "Medium" : "Low")}
+        ${ratingRow("Culture Fit", p.relationships.trustCoach >= 70 && p.value.chemistryImpact >= 70 ? "Positive" : p.value.chemistryImpact <= 45 ? "Risk" : "Neutral")}
+        ${ratingRow("Locker Room Risk", p.relationships.roleSatisfaction <= 45 || p.relationships.trustCoach <= 40 ? "High" : "Low")}
+      </div>
+    </div>
+  `;
+}
+
+  if (tab === "value") {
+    html = `
+      <div class="profile-grid">
+        <div class="profile-card">
+          <h3>Player Value</h3>
+          ${ratingRow("Current Value", p.value.currentValue)}
+          ${ratingRow("Future Projection", p.value.futureProjection)}
+          ${ratingRow("Contract Value", p.value.contractValue)}
+          ${ratingRow("Trade Value", p.value.tradeValue)}
+          ${ratingRow("Marketability", p.value.marketability)}
+        </div>
+
+        <div class="profile-card">
+          <h3>Risk / Impact</h3>
+          ${ratingRow("Chemistry Impact", p.value.chemistryImpact)}
+          ${ratingRow("Leadership Influence", p.value.leadershipInfluence)}
+          ${ratingRow("Injury Risk", p.value.injuryRisk + "%")}
+          ${ratingRow("System Fit", p.development.systemFit)}
+        </div>
+      </div>
+    `;
+  }
+
+  document.getElementById("playerProfileContent").innerHTML = html;
+}
+
+function getTotalSkills(skills) {
+  return skills.scouting + skills.negotiation + skills.playerRelations + skills.playerDevelopment + skills.analytics + skills.financialIQ + skills.mediaHandling + skills.ownerTrust;
+}
+
+function createGM() {
+  let firstName = document.getElementById("firstName").value;
+  let lastName = document.getElementById("lastName").value;
+  let age = parseInt(document.getElementById("age").value);
+  let background = document.getElementById("background").value;
+  let philosophy = document.getElementById("philosophy").value;
+
+  if (!firstName || !lastName || !age || !background || !philosophy) {
+    alert("Please complete all GM fields.");
+    return;
+  }
+
+  if (age < 25 || age > 50) {
+    alert("GM age must be between 25 and 50.");
+    return;
+  }
+
+  let skills = skillMatrix[background][philosophy];
+  let grades = gradeMatrix[background][philosophy];
+  let totalSkills = getTotalSkills(skills);
+
+  currentGM = {
+    firstName,
+    lastName,
+    age,
+    background,
+    philosophy,
+    level: 1,
+    xp: 0,
+    maxTotalSkills: MAX_TOTAL_SKILLS,
+    skills,
+    grades,
+    totalSkills
+  };
+
+  document.getElementById("gmSummary").innerHTML = `
+    <h2>${currentGM.firstName} ${currentGM.lastName}</h2>
+    <p><b>Age:</b> ${currentGM.age}</p>
+    <p><b>Background:</b> ${currentGM.background}</p>
+    <p><b>Philosophy:</b> ${currentGM.philosophy}</p>
+
+    <hr>
+
+    <h3>Current Skills</h3>
+    <div class="grid">
+      <p>Scouting: ${skills.scouting}</p>
+      <p>Negotiation: ${skills.negotiation}</p>
+      <p>Player Relations: ${skills.playerRelations}</p>
+      <p>Player Development: ${skills.playerDevelopment}</p>
+      <p>Analytics: ${skills.analytics}</p>
+      <p>Financial IQ: ${skills.financialIQ}</p>
+      <p>Media Handling: ${skills.mediaHandling}</p>
+      <p>Owner Trust: ${skills.ownerTrust}</p>
+    </div>
+
+    <p class="total">Total Skill Points: ${totalSkills}/${MAX_TOTAL_SKILLS}</p>
+
+    <hr>
+
+    <h3>Potential Grades & Max Ratings</h3>
+    <div class="grid">
+      <p>Scouting: <span class="grade">${grades.scouting}</span> <span class="range">Max ${potentialMax[grades.scouting]}</span></p>
+      <p>Negotiation: <span class="grade">${grades.negotiation}</span> <span class="range">Max ${potentialMax[grades.negotiation]}</span></p>
+      <p>Player Relations: <span class="grade">${grades.playerRelations}</span> <span class="range">Max ${potentialMax[grades.playerRelations]}</span></p>
+      <p>Player Development: <span class="grade">${grades.playerDevelopment}</span> <span class="range">Max ${potentialMax[grades.playerDevelopment]}</span></p>
+      <p>Analytics: <span class="grade">${grades.analytics}</span> <span class="range">Max ${potentialMax[grades.analytics]}</span></p>
+      <p>Financial IQ: <span class="grade">${grades.financialIQ}</span> <span class="range">Max ${potentialMax[grades.financialIQ]}</span></p>
+      <p>Media Handling: <span class="grade">${grades.mediaHandling}</span> <span class="range">Max ${potentialMax[grades.mediaHandling]}</span></p>
+      <p>Owner Trust: <span class="grade">${grades.ownerTrust}</span> <span class="range">Max ${potentialMax[grades.ownerTrust]}</span></p>
+    </div>
+  `;
+
+  showGMSummary();
+}
+
+function generateHeadCoach(team) {
+  return {
+    name: randomFrom(firstNames) + " " + randomFrom(lastNames),
+    team: team.name,
+    offensivePhilosophy: randomFrom(["Pace and Space", "Balanced", "Star Heavy", "Pick and Roll", "Inside Out"]),
+    defensivePhilosophy: randomFrom(["Switch Heavy", "Paint Protection", "Pressure Defense", "Conservative", "Zone"]),
+    developmentPhilosophy: team.teamTimeline === "Young Core" ? "Player Development" : randomFrom(["Balanced", "Win Now", "Player Development"]),
+    rotationTrust: randomNumber(55, 95),
+    youthTrust: team.teamTimeline === "Young Core" ? randomNumber(75, 95) : randomNumber(40, 80),
+    starUsage: team.rosterStrength.includes("Star") || team.teamTimeline === "Win Now" ? randomNumber(75, 95) : randomNumber(55, 80),
+    benchTrust: randomNumber(45, 85)
+  };
+}
+
+function assignCoachesToTeams() {
+  getAllTeams().forEach(team => {
+    team.headCoach = generateHeadCoach(team);
+  });
+}
+
+function getPlayerRole(player) {
+  if (player.overall >= 90) return "Franchise Star";
+  if (player.overall >= 85) return "All-Star";
+  if (player.overall >= 78) return "Starter";
+  if (player.overall >= 74) return "Sixth Man";
+  if (player.age <= 22 && ["Generational", "GOAT", "All-Star"].includes(player.hiddenCeiling)) return "Prospect";
+  if (player.overall >= 70) return "Role Player";
+  return "Reserve";
+}
+
+function getDepthChartScore(player, coach) {
+  let score = player.overall;
+
+  if (coach.offensivePhilosophy === "Pace and Space") {
+    if (player.attributes.threePoint >= 80) score += 6;
+    if (player.attributes.speed >= 80) score += 4;
+    if (player.tendencies.threePointTendency >= 70) score += 3;
+  }
+
+  if (coach.offensivePhilosophy === "Pick and Roll") {
+    if (player.attributes.pickRollIQ >= 80) score += 6;
+    if (player.attributes.passAccuracy >= 80) score += 4;
+    if (player.attributes.screenNavigation >= 80) score += 3;
+  }
+
+  if (coach.offensivePhilosophy === "Star Heavy") {
+    if (player.overall >= 85) score += 8;
+    if (player.tendencies.shotFrequency >= 75) score += 4;
+  }
+
+  if (coach.defensivePhilosophy === "Switch Heavy") {
+    if (player.attributes.defensiveVersatility >= 80) score += 7;
+    if (player.attributes.perimeterDefense >= 80) score += 5;
+  }
+
+  if (coach.defensivePhilosophy === "Paint Protection") {
+    if (player.attributes.interiorDefense >= 80) score += 6;
+    if (player.attributes.block >= 80) score += 5;
+    if (player.attributes.defensiveRebound >= 80) score += 3;
+  }
+
+  if (coach.developmentPhilosophy === "Player Development" && getPlayerRole(player) === "Prospect") {
+    score += Math.round(coach.youthTrust / 15);
+  }
+
+  if (player.relationships.trustCoach < 45) score -= 5;
+  if (player.relationships.roleSatisfaction < 45) score -= 4;
+  if (player.value.injuryRisk >= 22) score -= 3;
+
+  return score;
+}
+
+function getTeamDepthChart(teamName) {
+  let coach = selectedTeam.headCoach;
+  let roster = leagueRosters[teamName];
+
+  let chart = {
+    PG: [],
+    SG: [],
+    SF: [],
+    PF: [],
+    C: []
+  };
+
+  roster.forEach(player => {
+    let slot = player.position;
+    if (slot === "G") slot = player.attributes.passAccuracy >= player.attributes.threePoint ? "PG" : "SG";
+    if (slot === "F") slot = player.attributes.perimeterDefense >= player.attributes.interiorDefense ? "SF" : "PF";
+
+    player.currentRole = getPlayerRole(player);
+    player.depthChartScore = getDepthChartScore(player, coach);
+
+    if (chart[slot]) chart[slot].push(player);
+  });
+
+  Object.keys(chart).forEach(pos => {
+    chart[pos].sort((a, b) => b.depthChartScore - a.depthChartScore);
+  });
+
+  return chart;
+}
+
+function showCoaching() {
+  if (!selectedTeam.headCoach) {
+    selectedTeam.headCoach = generateHeadCoach(selectedTeam);
+  }
+
+  let coach = selectedTeam.headCoach;
+
+  document.getElementById("hubSectionTitle").innerText = "COACHING STAFF";
+
+  document.getElementById("hubSectionContent").innerHTML = `
+    <div class="summary-box" style="grid-column: 1 / -1;">
+      <h2>${coach.name}</h2>
+      <p><b>Team:</b> ${coach.team}</p>
+      <p><b>Offense:</b> ${coach.offensivePhilosophy}</p>
+      <p><b>Defense:</b> ${coach.defensivePhilosophy}</p>
+      <p><b>Development:</b> ${coach.developmentPhilosophy}</p>
+      <hr>
+      <p><b>Rotation Trust:</b> ${coach.rotationTrust}</p>
+      <p><b>Youth Trust:</b> ${coach.youthTrust}</p>
+      <p><b>Star Usage:</b> ${coach.starUsage}</p>
+      <p><b>Bench Trust:</b> ${coach.benchTrust}</p>
+
+      <button class="menu-button" onclick="showHubSection('teamManagement', document.querySelector('.side-button'))">
+         BACK TO TEAM MANAGEMENT
+      </button>
+    </div>
+  `;
+}
+
+function showDepthChart() {
+  if (!selectedTeam.headCoach) {
+    selectedTeam.headCoach = generateHeadCoach(selectedTeam);
+  }
+
+  let chart = getTeamDepthChart(selectedTeam.name);
+  let html = "";
+
+  Object.keys(chart).forEach(pos => {
+    html += `<div class="profile-card"><h3>${pos}</h3>`;
+
+    chart[pos].forEach((player, index) => {
+      html += `
+        <p>
+          <b>${index + 1}. ${player.name}</b><br>
+          ${player.overall} OVR | ${player.archetype}<br>
+          Role: ${player.currentRole}<br>
+          Fit Score: ${player.depthChartScore}
+        </p>
+        <hr>
+      `;
+    });
+
+    html += `</div>`;
+  });
+
+  html += `
+  <div style="grid-column: 1 / -1;">
+    <button class="menu-button" onclick="showHubSection('teamManagement', document.querySelector('.side-button'))">
+      BACK TO TEAM MANAGEMENT
+    </button>
+  </div>
+`;
+
+  document.getElementById("hubSectionTitle").innerText = "DEPTH CHART";
+  document.getElementById("hubSectionContent").innerHTML = html;
+}
+
+function showRotations() {
+  if (!selectedTeam.headCoach) {
+    selectedTeam.headCoach = generateHeadCoach(selectedTeam);
+  }
+
+  let roster = leagueRosters[selectedTeam.name];
+  let coach = selectedTeam.headCoach;
+
+  roster.forEach(player => {
+    player.currentRole = getPlayerRole(player);
+    player.depthChartScore = getDepthChartScore(player, coach);
+  });
+
+  let rotation = [...roster].sort((a, b) => b.depthChartScore - a.depthChartScore).slice(0, 10);
+
+  let html = "";
+
+  rotation.forEach((player, index) => {
+    let minutes = 0;
+
+    if (index < 5) minutes = randomNumber(28, 36);
+    else if (index === 5) minutes = randomNumber(22, 28);
+    else if (index <= 7) minutes = randomNumber(14, 22);
+    else minutes = randomNumber(6, 14);
+
+    if (player.currentRole === "Prospect" && coach.developmentPhilosophy === "Player Development") {
+      minutes += 4;
+    }
+
+    html += `
+      <div class="profile-card">
+        <h3>${player.name}</h3>
+        <p><b>Position:</b> ${player.position}</p>
+        <p><b>Role:</b> ${player.currentRole}</p>
+        <p><b>Fit Score:</b> ${player.depthChartScore}</p>
+        <p><b>Minutes:</b> ${minutes}</p>
+      </div>
+    `;
+  });
+
+html += `
+  <div style="grid-column: 1 / -1;">
+    <button class="menu-button" onclick="showHubSection('teamManagement', document.querySelector('.side-button'))">
+      BACK TO TEAM MANAGEMENT
+    </button>
+  </div>
+`;
+
+  document.getElementById("hubSectionTitle").innerText = "ROTATION";
+  document.getElementById("hubSectionContent").innerHTML = html;
+}
+
+function startFranchise() {
+  generateLeagueRosters();
+  assignCoachesToTeams();
+  showFranchiseHub();
+}
+
+function exitGame() {
+  alert("Thanks for playing Front Office Basketball!");
+}
+</script>
+
+</body>
+</html>
